@@ -1,4 +1,13 @@
+
 import { useEffect, useState } from 'react';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  Link,
+  useLocation
+} from 'react-router-dom';
 import './App.css';
 
 const EMAIL = 'mistrymohsin4@gmail.com';
@@ -47,7 +56,6 @@ const PROJECTS = [
   },
 ];
 
-
 function useActiveSection(ids) {
   const [active, setActive] = useState(ids[0]);
 
@@ -60,10 +68,12 @@ function useActiveSection(ids) {
       },
       { rootMargin: '-40% 0px -55% 0px' }
     );
+
     ids.forEach((id) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
+
     return () => observer.disconnect();
   }, [ids]);
 
@@ -73,20 +83,24 @@ function useActiveSection(ids) {
 function useScrollProgress() {
   useEffect(() => {
     const update = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const max =
+        document.documentElement.scrollHeight - window.innerHeight;
       const p = max > 0 ? window.scrollY / max : 0;
+
       document.documentElement.style.setProperty('--progress', p);
     };
+
     update();
+
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
+
     return () => {
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };
   }, []);
 }
-
 
 const CODE_LINES = [
   { i: 0, w: 90, c: 'teal' },
@@ -127,6 +141,7 @@ function HeroArt() {
           className={`line-${l.c}`}
         />
       ))}
+
       <rect x="140" y="268" width="8" height="12" className="cursor" />
 
       <g transform="translate(440 96)" className="atom">
@@ -142,12 +157,14 @@ function HeroArt() {
           &lt;/&gt;
         </text>
       </g>
+
       <g transform="translate(400 330)">
         <rect width="78" height="34" rx="17" className="chip" />
         <text x="39" y="22" textAnchor="middle">
           {'{ }'}
         </text>
       </g>
+
       <g transform="translate(14 250)">
         <rect width="60" height="34" rx="17" className="chip" />
         <text x="30" y="22" textAnchor="middle">
@@ -195,6 +212,7 @@ function Preview({ type }) {
               <rect x="38" y="22" width="56" height="6" rx="3" className="pv-grey" />
             </g>
           ))}
+
           <rect x="206" y="42" width="96" height="124" rx="10" className="pv-card" />
           <rect x="218" y="56" width="60" height="8" rx="4" className="pv-white" />
           <rect x="218" y="74" width="72" height="6" rx="3" className="pv-grey" />
@@ -220,6 +238,7 @@ function Preview({ type }) {
               <rect x="10" y="81" width="28" height="6" rx="3" className="pv-grey" />
             </g>
           ))}
+
           <rect x="20" y="150" width="280" height="24" rx="12" className="pv-card" />
           <rect x="226" y="154" width="70" height="16" rx="8" className="pv-teal" />
         </g>
@@ -242,24 +261,58 @@ function Preview({ type }) {
 
 const SECTION_IDS = NAV.map((n) => n.id);
 
-function App() {
+function PortfolioPage() {
   const active = useActiveSection(SECTION_IDS);
+  const location = useLocation();
+
+  // Scroll to the section when the URL changes.
+  useEffect(() => {
+    const sectionId =
+      location.pathname === '/'
+        ? 'home'
+        : location.pathname.slice(1);
+
+    const targetId = SECTION_IDS.includes(sectionId)
+      ? sectionId
+      : 'home';
+
+    document.getElementById(targetId)?.scrollIntoView({
+      behavior: 'smooth',
+    });
+  }, [location.pathname]);
+
   const [filter, setFilter] = useState('All');
-  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    message: '',
+  });
+
   useScrollProgress();
 
-  const shown = PROJECTS.filter((p) => filter === 'All' || p.kind === filter);
+  const shown = PROJECTS.filter(
+    (p) => filter === 'All' || p.kind === filter
+  );
 
   const onChange = (e) =>
-    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+    setForm((f) => ({
+      ...f,
+      [e.target.name]: e.target.value,
+    }));
 
   const onSubmit = (e) => {
     e.preventDefault();
-    const subject = encodeURIComponent(`Project enquiry from ${form.name}`);
+
+    const subject = encodeURIComponent(
+      `Project enquiry from ${form.name}`
+    );
+
     const body = encodeURIComponent(
       `${form.message}\n\nFrom: ${form.name} (${form.email})`
     );
-    window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+
+    window.location.href =
+      `mailto:${EMAIL}?subject=${subject}&body=${body}`;
   };
 
   return (
@@ -268,19 +321,22 @@ function App() {
 
       <header className="topbar">
         <div className="wrap topbar-inner">
-          <a href="#home" className="brand">
+          <Link to="/home" className="brand">
             Mosin
-          </a>
+          </Link>
+
           <nav aria-label="Sections">
             {NAV.map((item) => (
-              <a
+              <Link
                 key={item.id}
-                href={`#${item.id}`}
+                to={`/${item.id}`}
                 className={active === item.id ? 'active' : ''}
-                aria-current={active === item.id ? 'true' : undefined}
+                aria-current={
+                  active === item.id ? 'page' : undefined
+                }
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
           </nav>
         </div>
@@ -294,24 +350,37 @@ function App() {
                 FULL STACK
                 <span>WEB DEVELOPER</span>
               </h1>
+
               <p className="lead">
                 Hi, I'm Mosin, an MCA student who enjoys programming, web
                 development and learning new technologies.
               </p>
+
               <div className="actions">
                 <a href={`mailto:${EMAIL}`} className="pill pill-teal">
                   Hire me
                 </a>
-                <a href="#works" className="pill pill-dark">
+
+                <Link to="/works" className="pill pill-dark">
                   View projects
-                </a>
+                </Link>
               </div>
             </div>
+
             <HeroArt />
           </div>
 
-          <a href="#about" className="scroll-box" aria-label="Scroll to About">
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <Link
+            to="/about"
+            className="scroll-box"
+            aria-label="Scroll to About"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              aria-hidden="true"
+            >
               <path
                 d="M12 4v15M6 13l6 6 6-6"
                 fill="none"
@@ -321,7 +390,7 @@ function App() {
                 strokeLinejoin="round"
               />
             </svg>
-          </a>
+          </Link>
         </section>
 
         <section id="about" className="section deep doodles">
@@ -330,11 +399,13 @@ function App() {
               <h2>
                 About <span>me</span>
               </h2>
+
               <p className="copy">
                 I am pursuing a Master of Computer Applications (MCA). I enjoy
                 learning programming languages, solving problems and creating
                 useful applications.
               </p>
+
               <p className="copy">
                 My goal is to improve my technical skills and build a
                 successful career in the IT industry.
@@ -343,7 +414,8 @@ function App() {
 
             <pre className="codecard" aria-label="Quick facts about Mosin">
               <code>
-                <span className="k">const</span> <span className="v">mosin</span> = {'{'}
+                <span className="k">const</span>{' '}
+                <span className="v">mosin</span> = {'{'}
                 {'\n'}  education: <span className="s">'MCA'</span>,
                 {'\n'}  stack: [<span className="s">'React'</span>, <span className="s">'Node'</span>,
                 {'\n'}          <span className="s">'Express'</span>, <span className="s">'MongoDB'</span>],
@@ -360,11 +432,16 @@ function App() {
             <h2>
               My <span>skills</span>
             </h2>
-            <p className="intro">Technologies I use and am still learning.</p>
+
+            <p className="intro">
+              Technologies I use and am still learning.
+            </p>
+
             <div className="skill-grid">
               {SKILLS.map((g) => (
                 <div className="skill-card" key={g.group}>
                   <h3>{g.group}</h3>
+
                   <ul className="chips">
                     {g.items.map((s) => (
                       <li key={s}>{s}</li>
@@ -400,8 +477,10 @@ function App() {
               {shown.map((p) => (
                 <article className="work" key={p.title}>
                   <Preview type={p.preview} />
+
                   <h3>{p.title}</h3>
                   <p>{p.description}</p>
+
                   <ul className="chips small">
                     {p.tech.map((t) => (
                       <li key={t}>{t}</li>
@@ -419,6 +498,7 @@ function App() {
               <h2>
                 Got a project in <span>mind?</span>
               </h2>
+
               <ContactArt />
             </div>
 
@@ -434,6 +514,7 @@ function App() {
                     required
                   />
                 </label>
+
                 <label>
                   Your email
                   <input
@@ -446,6 +527,7 @@ function App() {
                   />
                 </label>
               </div>
+
               <label>
                 Your message
                 <textarea
@@ -457,6 +539,7 @@ function App() {
                   required
                 />
               </label>
+
               <button type="submit" className="pill pill-teal">
                 Send message
               </button>
@@ -469,18 +552,37 @@ function App() {
         <div className="wrap foot">
           <nav aria-label="Footer">
             {NAV.map((item) => (
-              <a key={item.id} href={`#${item.id}`}>
+              <Link key={item.id} to={`/${item.id}`}>
                 {item.label}
-              </a>
+              </Link>
             ))}
           </nav>
+
           <a className="foot-mail" href={`mailto:${EMAIL}`}>
             {EMAIL}
           </a>
+
           <p>Made by Mosin © 2026</p>
         </div>
       </footer>
     </>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<PortfolioPage />} />
+        <Route path="/home" element={<PortfolioPage />} />
+        <Route path="/about" element={<PortfolioPage />} />
+        <Route path="/skills" element={<PortfolioPage />} />
+        <Route path="/works" element={<PortfolioPage />} />
+        <Route path="/contact" element={<PortfolioPage />} />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
